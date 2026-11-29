@@ -189,6 +189,12 @@ def load_config() -> dict:
             "enabled": _bool("REVIEW_ENABLED", True),
             "chain": _review_chain(),
         },
+        "analytics": {
+            "goatcounter_site": _get("GOATCOUNTER_SITE"),
+            "goatcounter_token": _get("GOATCOUNTER_TOKEN"),
+            "most_read_days": _int("MOST_READ_DAYS", 7),
+            "most_read_count": _int("MOST_READ_COUNT", 6),
+        },
         "pagination": {"page_size": _int("PAGE_SIZE", 8)},
         "schedule": {
             "min_hours": _float("SCHEDULE_MIN_HOURS", 3.0),

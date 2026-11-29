@@ -18,7 +18,7 @@
   <meta name="theme-color" content="#0b1220">
   <meta property="og:image" content="{{ site.base_url }}/static/og-image.png">
   <link rel="stylesheet" href="static/style.css">
-  <script src="static/views.js" defer></script>
+  {% if goatcounter %}<script data-goatcounter="https://{{ goatcounter }}/count" async src="https://gc.zgo.at/count.js"></script>{% endif %}
   <script src="static/menu.js" defer></script>
   {{ ads_script|safe }}
   {% block head %}{% endblock %}
@@ -55,7 +55,13 @@
       <section class="panel">
         <h2>Mest lest</h2>
         <p class="panel-hint">Siste 7 dager</p>
-        <ol id="most-viewed" class="latest-list"><li>Ingen registrerte visninger ennå</li></ol>
+        <ol id="most-viewed" class="latest-list">
+          {% for item in most_read %}
+          <li><a href="artikkel/{{ item.slug }}/index.html">{{ item.title }}</a> <span class="view-count">{{ item.count }} {{ 'visning' if item.count == 1 else 'visninger' }}</span></li>
+          {% else %}
+          <li>Ingen registrerte visninger ennå</li>
+          {% endfor %}
+        </ol>
       </section>
     </aside>
   </div>

@@ -60,6 +60,42 @@ HINTS = {
     "eksportkontroll": "semiconductor export", "toll": "trade tariffs technology",
 }
 
+# Brand and franchise names, searched before anything generic. Longest phrases first.
+BRANDS = {
+    "grand theft auto": "grand theft auto",
+    "call of duty": "call of duty",
+    "steam deck": "steam deck",
+    "applied materials": "applied materials",
+    "cyberpunk": "cyberpunk 2077",
+    "minecraft": "minecraft",
+    "fortnite": "fortnite",
+    "playstation": "playstation",
+    "nintendo": "nintendo",
+    "docusign": "docusign",
+    "uipath": "uipath",
+    "advantest": "advantest",
+    "broadcom": "broadcom",
+    "qualcomm": "qualcomm",
+    "geforce": "nvidia geforce",
+    "radeon": "amd radeon",
+    "nvidia": "nvidia",
+    "openai": "openai",
+    "tesla": "tesla",
+    "samsung": "samsung",
+    "microsoft": "microsoft",
+    "makita": "makita",
+    "tsmc": "tsmc",
+    "asml": "asml",
+    "intel": "intel",
+    "amd": "amd",
+    "gta": "grand theft auto",
+    "ps5": "playstation 5",
+    "ps4": "playstation 4",
+    "xbox": "xbox",
+    "switch": "nintendo switch",
+    "rtx": "nvidia rtx",
+}
+
 PALETTES = {
     "maskinvare": ("#0f172a", "#1e3a5f", "#38bdf8"),
     "kunstig intelligens": ("#1e1b4b", "#312e81", "#a78bfa"),
@@ -122,22 +158,25 @@ def prepare(raw, slug: str, output: Path, decision: dict, cfg: dict, title: str 
             return downloaded
 
     if cfg["images"]["stock_enabled"]:
+        brand = _brand_query(title or raw.original_title, tags or [], image_query)
         category_query = CATEGORY_QUERIES.get(category.lower(), "technology computer")
         category_short = _short_query(category_query, 3)
         article_short = _short_query(query, 3)
         category_min = 2 if len(_terms(category_short)) >= 2 else 1
-        searches = [
-            (category_short, category_min),
-            (category_short, 0),
+        searches = []
+        if brand:
+            searches.append((brand, 2 if len(_terms(brand)) >= 2 else 1))
+        searches += [
             (article_short, 2),
+            (category_short, category_min),
             ("technology computer", 1),
         ]
-        for finder in (_openverse_image, _wikimedia_image, _pixabay_image, _unsplash_image):
-            seen = set()
-            for search_query, min_score in searches:
-                if not search_query or (search_query, min_score) in seen:
-                    continue
-                seen.add((search_query, min_score))
+        seen = set()
+        for search_query, min_score in searches:
+            if not search_query or (search_query, min_score) in seen:
+                continue
+            seen.add((search_query, min_score))
+            for finder in (_openverse_image, _wikimedia_image, _pixabay_image, _unsplash_image):
                 found = finder(
                     search_query, slug, image_dir, api_user_agent, timeout, cfg,
                     min_score=min_score,
@@ -160,6 +199,14 @@ def _build_query(image_query: str, title: str, category: str, tags: list) -> str
     hints = list(dict.fromkeys(value for key, value in HINTS.items() if key in words))
     base = CATEGORY_QUERIES.get(category.lower(), "technology computer")
     return " ".join(dict.fromkeys((base + " " + " ".join(hints[:2])).split()))
+
+
+def _brand_query(title: str, tags: list, image_query: str) -> str:
+    words = " ".join((title, " ".join(tags), image_query)).lower()
+    for key, phrase in BRANDS.items():
+        if re.search(r"\b" + re.escape(key) + r"\b", words):
+            return phrase
+    return ""
 
 
 def _short_query(query: str, limit: int) -> str:

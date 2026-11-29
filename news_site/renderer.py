@@ -12,6 +12,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup
 
 from .ads import configure, script, slot
+from .analytics import top
 from .config import ROOT
 
 
@@ -125,6 +126,7 @@ def _sync_images(source: Path, target: Path) -> None:
 
 def render(cfg: dict, articles: list, output: Path) -> None:
     output.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(output / "static", ignore_errors=True)
     shutil.copytree(ROOT / "static", output / "static", dirs_exist_ok=True)
     data_dir = cfg.get("paths", {}).get("data", ROOT / "data")
     _sync_images(data_dir / "images", output / "images")
@@ -166,6 +168,8 @@ def render(cfg: dict, articles: list, output: Path) -> None:
     categories = sorted({a.raw.category for a in articles})
     env.globals["site_categories"] = categories
     env.globals["site_latest"] = articles[:6]
+    env.globals["goatcounter"] = cfg.get("analytics", {}).get("goatcounter_site", "")
+    env.globals["most_read"] = top(cfg, {a.slug: a.title for a in articles})
     env.globals["site_category_counts"] = {
         category: sum(1 for article in articles if article.raw.category == category)
         for category in categories
