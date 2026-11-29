@@ -193,7 +193,7 @@ def load_config() -> dict:
             "goatcounter_site": _get("GOATCOUNTER_SITE"),
             "goatcounter_token": _get("GOATCOUNTER_TOKEN"),
             "most_read_days": _int("MOST_READ_DAYS", 7),
-            "most_read_count": _int("MOST_READ_COUNT", 6),
+            "most_read_count": _int("MOST_READ_COUNT", 10),
         },
         "pagination": {"page_size": _int("PAGE_SIZE", 8)},
         "schedule": {

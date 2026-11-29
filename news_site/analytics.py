@@ -14,7 +14,7 @@ def top(cfg: dict, titles: dict[str, str]) -> list[dict]:
     if not site or not token:
         return []
     days = settings.get("most_read_days", 7)
-    limit = settings.get("most_read_count", 6)
+    limit = settings.get("most_read_count", 10)
     end = datetime.now(timezone.utc)
     start = end - timedelta(days=days)
     try:
