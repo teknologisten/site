@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block body_attrs %}data-slug="{{ article.slug }}" data-title="{{ article.title }}"{% endblock %}
+{% block title %}{{ article.title }} | {{ site.name }}{% endblock %}
+{% block description %}{{ article.ingress }}{% endblock %}
+{% block og_title %}{{ article.title }}{% endblock %}
+{% block canonical %}{{ site.base_url }}/artikkel/{{ article.slug }}/{% endblock %}
+{% block head %}
+<script type="application/ld+json">
+{{ {
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  "headline": article.title,
+  "datePublished": article.raw.published,
+  "publisher": {"@type": "Organization", "name": site.owner},
+  "mainEntityOfPage": site.base_url ~ "/artikkel/" ~ article.slug ~ "/"
+}|tojson }}
+</script>
+{% endblock %}
+{% block content %}
+  <nav class="breadcrumb"><a href="index.html">Forsiden</a><span>/</span><a href="kategori/{{ article.raw.category|lower|replace(' ','-') }}/index.html">{{ article.raw.category }}</a></nav>
+  <article class="story">
+    <span class="badge">{{ article.raw.category }}</span>
+    <h1>{{ article.title }}</h1>
+    <p class="lead-text">{{ article.ingress|linkify }}</p>
+    <div class="story-meta">{{ article.raw.source }} · {{ article.raw.published|timestamp }}</div>
+    <figure class="story-figure">
+      <img src="{{ article.image.path }}" alt="Illustrasjon til artikkelen">
+      <figcaption>Bilde: {% if article.image.source_url %}<a rel="nofollow noopener" href="{{ article.image.source_url }}">{{ article.image.credit }}</a>{% else %}{{ article.image.credit }}{% endif %}{% if article.image.license and article.image.mode != 'card' %} ({{ article.image.license }}){% endif %}</figcaption>
+    </figure>
+
+    <div class="story-body">
+      {% for paragraph in article.paragraphs %}<p>{{ paragraph|linkify }}</p>{% endfor %}
+    </div>
+
+    {{ ad_slot('in_article') }}
+
+    <div class="tag-row">{% for tag in article.tags %}<span class="badge badge-soft">{{ tag }}</span>{% endfor %}</div>
+    <p class="source-link">Originalartikkel: <a rel="nofollow noopener" href="{{ article.raw.original_url }}">{{ article.raw.source }}</a></p>
+
+    {% set stock_text = (article.title ~ ' ' ~ article.ingress ~ ' ' ~ article.tags|join(' '))|lower %}
+    {% if article.raw.category == 'teknologiaksjer' or 'aksje' in stock_text %}
+    <p class="disclaimer">Dette er ikke finansiell rådgivning. Teknologisten er en nyhetsaggregator, og vi er ikke ansvarlige for innholdet som formidles.</p>
+    {% if article.content_type == 'editorial' %}
+    <p class="disclaimer">Denne saken er merket som redaksjonelt eller meningsbærende innhold, ikke nøytral nyhetsformidling.</p>
+    {% endif %}
+    {% endif %}
+  </article>
+
+  {% if related %}
+  <section class="related">
+    <div class="section-heading"><h2>Les også</h2></div>
+    <div class="card-grid">
+      {% for item in related %}
+      <article class="card card-compact">
+        <a class="card-image" href="artikkel/{{ item.slug }}/index.html"><img src="{{ item.image.path }}" alt="" loading="lazy"></a>
+        <div class="card-body">
+          <span class="badge">{{ item.raw.category }}</span>
+          <h3><a href="artikkel/{{ item.slug }}/index.html">{{ item.title }}</a></h3>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+{% endblock %}

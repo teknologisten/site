@@ -1,0 +1,13 @@
+<div class="card-grid feed-grid">
+  {% for article in articles %}
+  <article class="card">
+    <a class="card-image" href="artikkel/{{ article.slug }}/index.html"><img src="{{ article.image.path }}" alt="" loading="lazy"></a>
+    <div class="card-body">
+      <span class="badge">{{ article.raw.category }}</span>
+      <h3><a href="artikkel/{{ article.slug }}/index.html">{{ article.title }}</a></h3>
+      <p>{{ article.ingress|linkify }}</p>
+      <div class="meta">{{ article.raw.source }} · {{ article.raw.published|timestamp }}</div>
+    </div>
+  </article>
+  {% endfor %}
+</div>

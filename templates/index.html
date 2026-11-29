@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ site.name }}: teknologi, maskinvare og spill{% endblock %}
+{% block description %}Teknologinyheter på norsk: GPU, kunstig intelligens, maskinvare, spill og teknologiaksjer.{% endblock %}
+{% block content %}
+  {% if hero %}
+  <div class="section-heading"><h1>Forsiden</h1><span class="updated">Viktigste sak nå</span></div>
+  <article class="hero">
+    <a class="hero-image" href="artikkel/{{ hero.slug }}/index.html"><img src="{{ hero.image.path }}" alt=""></a>
+    <div class="hero-body">
+      <span class="badge">{{ hero.raw.category }}</span>
+      <h2><a href="artikkel/{{ hero.slug }}/index.html">{{ hero.title }}</a></h2>
+      <p>{{ hero.ingress|linkify }}</p>
+      <div class="meta">{{ hero.raw.source }} · {{ hero.raw.published|timestamp }}</div>
+    </div>
+  </article>
+  {% endif %}
+
+  <div class="section-heading"><h2>Siste saker</h2></div>
+  {% include "cards.html" %}
+  {% include "pagination.html" %}
+{% endblock %}

@@ -1,0 +1,79 @@
+name: Publish
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout site
+        uses: actions/checkout@v4
+
+      - name: Checkout data
+        uses: actions/checkout@v4
+        with:
+          repository: teknologisten/data
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: data
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Write .env
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          if [ -n "$ENV_FILE" ]; then
+            printf '%s\n' "$ENV_FILE" > .env
+          fi
+
+      - name: Generate
+        env:
+          DATA_DIR: data
+          OUTPUT_DIR: public
+        run: python -m news_site --once
+
+      - name: Persist data
+        run: |
+          cd data
+          git config user.name "teknologisten"
+          git config user.email "webmaster@teknologisten.no"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Oppdater artikkelbase"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

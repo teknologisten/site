@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Siste saker, side {{ page }} | {{ site.name }}{% endblock %}
+{% block canonical %}{{ site.base_url }}/side/{{ page }}/{% endblock %}
+{% block content %}
+  <div class="section-heading"><h1>Siste saker</h1><span class="updated">Side {{ page }} av {{ total_pages }}</span></div>
+  {% include "cards.html" %}
+  {% include "pagination.html" %}
+{% endblock %}

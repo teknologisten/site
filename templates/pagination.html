@@ -1,0 +1,9 @@
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="Sider">
+  {% if page > 1 %}<a class="page-step" href="{{ page_link(page - 1) }}">Forrige</a>{% endif %}
+  {% for number in range(1, total_pages + 1) %}
+    <a class="page-number{% if number == page %} current{% endif %}" href="{{ page_link(number) }}">{{ number }}</a>
+  {% endfor %}
+  {% if page < total_pages %}<a class="page-step" href="{{ page_link(page + 1) }}">Neste</a>{% endif %}
+</nav>
+{% endif %}

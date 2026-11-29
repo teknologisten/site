@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="{{ prefix }}">
+  <title>{% block title %}{{ site.name }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.description }}{% endblock %}">
+  <link rel="canonical" href="{% block canonical %}{{ canonical_url|default(site.base_url ~ '/') }}{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ site.name }}{% endblock %}">
+  <meta property="og:description" content="{{ site.description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="nb_NO">
+  <link rel="alternate" type="application/rss+xml" title="RSS" href="rss.xml">
+  <link rel="icon" href="static/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="static/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b1220">
+  <meta property="og:image" content="{{ site.base_url }}/static/og-image.png">
+  <link rel="stylesheet" href="static/style.css">
+  <script src="static/views.js" defer></script>
+  <script src="static/menu.js" defer></script>
+  {{ ads_script|safe }}
+  {% block head %}{% endblock %}
+</head>
+<body {% block body_attrs %}{% endblock %}>
+  <header class="topbar">
+    <div class="wrap topbar-inner" id="topbar-inner">
+      <a class="brand" href="index.html"><img class="brand-logo" src="static/logo.svg" alt="{{ site.name }}"></a>
+      <nav class="main-nav" id="main-nav">
+        <a href="index.html">Forsiden</a>
+        {% for category in site_categories %}
+        <a class="category-link" href="kategori/{{ category|lower|replace(' ','-') }}/index.html">{{ category }}</a>
+        {% endfor %}
+        <a class="category-entry" href="kategori/index.html">Kategorier</a>
+        <a href="om-oss.html">Om oss</a>
+      </nav>
+      <a class="rss-link" href="rss.xml">RSS</a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Åpne meny" aria-expanded="false" aria-controls="menu-dropdown"><span></span><span></span><span></span></button>
+      <div class="menu-dropdown" id="menu-dropdown">
+        <a href="index.html">Forsiden</a>
+        <a href="kategori/index.html">Kategorier</a>
+        <a href="om-oss.html">Om oss</a>
+        <a href="rss.xml">RSS</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap ad-strip">{{ ad_slot('header') }}</div>
+
+  <div class="wrap layout">
+    <main>{% block content %}{% endblock %}</main>
+    <aside class="sidebar">
+      {{ ad_slot('sidebar') }}
+      <section class="panel">
+        <h2>Mest lest</h2>
+        <p class="panel-hint">Siste 7 dager</p>
+        <ol id="most-viewed" class="latest-list"><li>Ingen registrerte visninger ennå</li></ol>
+      </section>
+    </aside>
+  </div>
+
+  <div class="wrap">{{ ad_slot('footer') }}</div>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>&copy; {{ year }} {{ site.owner }}.</span>
+      <span><a href="rss.xml">RSS</a> · <a href="sitemap.xml">Sitemap</a> · <a href="om-oss.html">Om oss</a></span>
+    </div>
+  </footer>
+</body>
+</html>

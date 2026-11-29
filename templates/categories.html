@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Kategorier | {{ site.name }}{% endblock %}
+{% block description %}Alle kategorier på {{ site.name }}.{% endblock %}
+{% block content %}
+  <div class="section-heading"><h1>Kategorier</h1><span class="updated">{{ site_categories|length }} emner</span></div>
+  <div class="card-grid">
+    {% for category in site_categories %}
+    <article class="card">
+      <div class="card-body">
+        <span class="badge">{{ category }}</span>
+        <h3><a href="kategori/{{ category|lower|replace(' ','-') }}/index.html">{{ category }}</a></h3>
+        <div class="meta">{{ site_category_counts[category] }} saker</div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+{% endblock %}

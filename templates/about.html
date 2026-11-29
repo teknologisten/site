@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Om oss | {{ site.name }}{% endblock %}
+{% block description %}{{ site.description }}{% endblock %}
+{% block content %}
+  <article class="story prose">
+    <span class="badge">Om oss</span>
+    <h1>Teknologi, uten støy</h1>
+    <p class="lead-text">{{ site.description }}</p>
+    <p>Vi henter saker fra teknologikilder verden over, oversetter dem til norsk og oppgir alltid kilde og lenke til originalartikkelen. Innholdet er redigert automatisk.</p>
+    <p>Emnene er avgrenset til teknologi: kunstig intelligens, maskinvare, GPU-er, spill, cybersikkerhet, oppstartsbedrifter og teknologiaksjer.</p>
+    <p>Spørsmål? Kontakt oss via webmaster@teknologisten.no</p>
+  </article>
+{% endblock %}
