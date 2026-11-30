@@ -162,6 +162,7 @@ def load_config() -> dict:
             "results_per_query": _int("RESULTS_PER_QUERY", 8),
             "gdelt_delay": _float("GDELT_DELAY_SECONDS", 2.0),
             "timeout": _int("REQUEST_TIMEOUT", 25),
+            "gdelt_timeout": _int("GDELT_TIMEOUT", 40),
         },
         "limits": {
             "max_workers": _int("MAX_FETCH_WORKERS", 6),

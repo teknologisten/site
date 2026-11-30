@@ -49,11 +49,11 @@ def _run_provider(query: str, search: dict) -> tuple[list[Discovery], bool]:
             hits = _gdelt(query, search)
         except requests.RequestException as exc:
             print(f"[warn] GDELT feilet ({exc}), faller tilbake til Bing News uten domenefilter")
-            return _bing_news(query, search), True
+            return _fallback(query, search), True
         if hits:
             return hits, False
         print("[warn] GDELT ga 0 treff, prøver Bing News uten domenefilter")
-        return _bing_news(query, search), True
+        return _fallback(query, search), True
     try:
         if provider == "bing_news":
             return _bing_news(query, search), False
@@ -64,23 +64,38 @@ def _run_provider(query: str, search: dict) -> tuple[list[Discovery], bool]:
         if provider == "google":
             return _google(query, search), False
         return _duckduckgo(query, search), False
-    except requests.RequestException as exc:
+    except Exception as exc:
         print(f"[warn] søk feilet ({provider}): {exc}")
         return [], False
 
 
-def _get(url: str, search: dict, headers: dict | None = None, **kwargs) -> requests.Response:
+def _fallback(query: str, search: dict) -> list[Discovery]:
+    try:
+        return _bing_news(query, search)
+    except Exception as exc:
+        print(f"[warn] Bing News feilet også ({exc}), hopper over spørringen")
+        return []
+
+
+def _get(url: str, search: dict, headers: dict | None = None, retries: int = 1, **kwargs) -> requests.Response:
     base_headers = {"User-Agent": search.get("user_agent", "Mozilla/5.0 (X11; Linux x86_64; rv:136.0) Gecko/20100101 Firefox/136.0")}
     if headers:
         base_headers.update(headers)
-    response = requests.get(
-        url,
-        headers=base_headers,
-        timeout=search["timeout"],
-        **kwargs,
-    )
-    response.raise_for_status()
-    return response
+    for attempt in range(retries + 1):
+        try:
+            response = requests.get(
+                url,
+                headers=base_headers,
+                timeout=search["timeout"],
+                **kwargs,
+            )
+            response.raise_for_status()
+            return response
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            if attempt >= retries:
+                raise
+            print(f"[warn] nettverksfeil ({exc}), prøver igjen")
+            time.sleep(5)
 
 
 def _duckduckgo(query: str, search: dict) -> list[Discovery]:
@@ -112,7 +127,12 @@ def _gdelt(query: str, search: dict) -> list[Discovery]:
     }
     for attempt in range(2):
         try:
-            response = _get("https://api.gdeltproject.org/api/v2/doc/doc", search, params=params)
+            response = _get(
+                "https://api.gdeltproject.org/api/v2/doc/doc",
+                {**search, "timeout": search.get("gdelt_timeout", 40)},
+                params=params,
+                retries=0,
+            )
             break
         except requests.HTTPError as exc:
             if exc.response is not None and exc.response.status_code == 429 and attempt == 0:
@@ -144,7 +164,7 @@ def _bing_news(query: str, search: dict) -> list[Discovery]:
         search,
         params={"q": query, "format": "rss", "qft": 'interval="7"'},
     )
-    soup = BeautifulSoup(response.content, "xml")
+    soup = BeautifulSoup(response.content, "lxml-xml")
     results = []
     for item in soup.find_all("item", limit=search["results_per_query"]):
         link = item.link.text if item.link else ""
