@@ -206,11 +206,13 @@ def load_config() -> dict:
             "daily_max": _int("ARTICLES_MAX_PER_DAY", 20),
         },
         "ads": {
-            "enabled": _bool("ADS_ENABLED"),
-            "client_id": _get("ADS_CLIENT_ID"),
+            "enabled": _bool("ADS_ENABLED", True),
+            # Public AdSense client ID; empty env values fall back to it.
+            "client_id": _get("ADS_CLIENT_ID") or "ca-pub-6747370407596175",
             "slots": {
                 "header": _get("ADS_SLOT_HEADER"),
                 "sidebar": _get("ADS_SLOT_SIDEBAR"),
+                "in_article_top": _get("ADS_SLOT_IN_ARTICLE_TOP"),
                 "in_article": _get("ADS_SLOT_IN_ARTICLE"),
                 "footer": _get("ADS_SLOT_FOOTER"),
             },

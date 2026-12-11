@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
-ARTICLE_REF = re.compile(r"^/artikkel/([^/]+)/?$")
+ARTICLE_REF = re.compile(r"^/artikkel/([^/]+?)(?:/index\.html)?/?$")
 
 
 def top(cfg: dict, titles: dict[str, str]) -> list[dict]:
@@ -19,11 +19,10 @@ def top(cfg: dict, titles: dict[str, str]) -> list[dict]:
     start = end - timedelta(days=days)
     try:
         response = requests.get(
-            f"https://{site}/api/v0/stats/toprefs",
+            f"https://{site}/api/v0/stats/hits",
             params={
                 "start": start.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "end": end.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "path": "/artikkel",
                 "limit": 100,
             },
             headers={
@@ -36,14 +35,19 @@ def top(cfg: dict, titles: dict[str, str]) -> list[dict]:
     except requests.RequestException as exc:
         print(f"[warn] GoatCounter: {exc}")
         return []
-    ranked = []
-    for row in response.json().get("refs", []):
-        match = ARTICLE_REF.match(str(row.get("ref", "")))
+    counts: dict[str, int] = {}
+    for row in response.json().get("hits", []):
+        path = str(row.get("path", "")).split("?", 1)[0]
+        match = ARTICLE_REF.match(path)
         if not match:
             continue
         slug = match.group(1)
-        title = titles.get(slug)
-        if not title:
+        if slug not in titles:
             continue
-        ranked.append({"slug": slug, "title": title, "count": int(row.get("count", 0))})
+        # The same article can be recorded as both /slug/ and /slug/index.html.
+        counts[slug] = counts.get(slug, 0) + int(row.get("count") or 0)
+    ranked = [
+        {"slug": slug, "title": titles[slug], "count": count}
+        for slug, count in sorted(counts.items(), key=lambda item: item[1], reverse=True)
+    ]
     return ranked[:limit]

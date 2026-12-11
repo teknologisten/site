@@ -7,11 +7,18 @@ import requests
 PROMPT = """Du er en norsk teknologijournalist. Oversett artikkelen til norsk bokmål.
 
 Regler for teksten:
-- Behold alle fakta, tall, datoer, navn og lenker nøyaktig som i kilden.
+- Behold alle fakta, tall, datoer, navn og lenker nøyaktig som i kilden, med unntak av priser og markedsdetaljer som tilpasses norsk marked etter reglene nedenfor.
 - Legg aldri til informasjon som ikke står i kilden. Oppfinn ingen sitater eller kilder.
 - Bruk norske anførselstegn « ». Behold etablerte engelske fagbegreper der det er naturlig.
 - Nøytral nyhetsstil, ingen markedsføring.
 - Bruk aldri tankestrek eller bindestrek som tankestrek. Bruk komma eller punktum i stedet.
+
+Regler for markedstilpasning (norsk publikum):
+- Omregn priser fra andre valutaer til norske kroner (NOK) med omtrentlig kurs, og skriv «cirka» foran beløpet. Ikke behold beløpet i opprinnelig valuta i tillegg. Er du usikker på kursen eller beløpet, utelat prisen helt.
+- Fjern priser, tilgjengelighet, kampanjer, avgifter og andre detaljer som bare gjelder andre markeder (for eksempel India eller USA), med mindre de er direkte relevante for norske lesere.
+- Ikke skriv at noe er tilgjengelig, koster det samme eller selges i Norge når kilden ikke sier det. Ikke finn opp norsk tilgjengelighet eller norske priser.
+- Behold opplysninger om at noe ikke er tilgjengelig i Norge, eller at noe først kommer senere til Norge.
+- Bruk norske navn på land, selskaper og tjenester der det finnes et etablert norsk navn.
 
 Regler for bildet (du avgjør dette selv, uten å spørre noen):
 - Sett use_image=true KUN når metadata nedenfor inneholder BÅDE en eksplisitt lisens (for eksempel CC BY, CC0 eller en lisens-URL) OG en navngitt opphavsmann/fotograf.
@@ -54,6 +61,7 @@ Regler:
 - Kontroller content_type. Sett "editorial" for kommentarer, meninger og analyser, ellers "news".
 - Fjern eller omskriv redaksjonelle utsagn som «Jeg er enig» til nøytral indirekte tale med kildehenvisning.
 - Rett skrivefeil og ord som ikke er norsk, uten å endre fakta, tall eller navn.
+- Tilpass til norsk marked: konverter utenlandske priser til NOK med omtrentlig kurs og «cirka», eller fjern dem. Fjern pris-, tilgjengelighets- og kampanjedetaljer som bare gjelder andre land og ikke er relevante for norske lesere. Ikke finn opp norsk tilgjengelighet eller norske priser.
 - Hvis utkastet allerede er godt, returner det uendret.
 - Legg aldri til informasjon som ikke står i kilden.
 

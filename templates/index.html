@@ -7,10 +7,10 @@
   <article class="hero">
     <a class="hero-image" href="artikkel/{{ hero.slug }}/index.html"><img src="{{ hero.image.path }}" alt=""></a>
     <div class="hero-body">
-      <span class="badge">{{ hero.raw.category }}</span>
+      <a class="badge" href="kategori/{{ hero.raw.category|slug }}/index.html">{{ hero.raw.category }}</a>
       <h2><a href="artikkel/{{ hero.slug }}/index.html">{{ hero.title }}</a></h2>
       <p>{{ hero.ingress|linkify }}</p>
-      <div class="meta">{{ hero.raw.source }} · {{ hero.raw.published|timestamp }}</div>
+      <div class="meta"><a rel="nofollow noopener" href="{{ hero.raw.original_url }}">{{ hero.raw.source }}</a> · {{ hero.raw.published|timestamp }}</div>
     </div>
   </article>
   {% endif %}

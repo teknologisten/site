@@ -3,10 +3,10 @@
   <article class="card">
     <a class="card-image" href="artikkel/{{ article.slug }}/index.html"><img src="{{ article.image.path }}" alt="" loading="lazy"></a>
     <div class="card-body">
-      <span class="badge">{{ article.raw.category }}</span>
+      <a class="badge" href="kategori/{{ article.raw.category|slug }}/index.html">{{ article.raw.category }}</a>
       <h3><a href="artikkel/{{ article.slug }}/index.html">{{ article.title }}</a></h3>
       <p>{{ article.ingress|linkify }}</p>
-      <div class="meta">{{ article.raw.source }} · {{ article.raw.published|timestamp }}</div>
+      <div class="meta"><a rel="nofollow noopener" href="{{ article.raw.original_url }}">{{ article.raw.source }}</a> · {{ article.raw.published|timestamp }}</div>
     </div>
   </article>
   {% endfor %}

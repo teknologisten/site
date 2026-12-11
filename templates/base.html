@@ -30,7 +30,7 @@
       <nav class="main-nav" id="main-nav">
         <a href="index.html">Forsiden</a>
         {% for category in site_categories %}
-        <a class="category-link" href="kategori/{{ category|lower|replace(' ','-') }}/index.html">{{ category }}</a>
+        <a class="category-link" href="kategori/{{ category|slug }}/index.html">{{ category }}</a>
         {% endfor %}
         <a class="category-entry" href="kategori/index.html">Kategorier</a>
         <a href="om-oss.html">Om oss</a>

@@ -145,6 +145,7 @@ def render(cfg: dict, articles: list, output: Path) -> None:
     )
     env.filters["timestamp"] = _timestamp
     env.filters["linkify"] = _linkify
+    env.filters["slug"] = slugify
     env.globals["page_link"] = lambda number: "index.html" if number == 1 else f"side/{number}/index.html"
     env.globals["year"] = datetime.now().year
 
@@ -309,8 +310,10 @@ def _write_feeds(cfg: dict, articles: list, output: Path, base_url: str, client:
         f"User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n", encoding="utf-8"
     )
 
+    # ads.txt uses the publisher ID (pub-…), not the ad-client ID (ca-pub-…).
+    publisher = client.removeprefix("ca-")
     (output / "ads.txt").write_text(
-        f"google.com, {client}, DIRECT, f08c47fec0942fa0\n" if client else "",
+        f"google.com, {publisher}, DIRECT, f08c47fec0942fa0\n" if publisher else "",
         encoding="utf-8",
     )
 

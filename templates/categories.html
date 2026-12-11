@@ -8,7 +8,7 @@
     <article class="card">
       <div class="card-body">
         <span class="badge">{{ category }}</span>
-        <h3><a href="kategori/{{ category|lower|replace(' ','-') }}/index.html">{{ category }}</a></h3>
+        <h3><a href="kategori/{{ category|slug }}/index.html">{{ category }}</a></h3>
         <div class="meta">{{ site_category_counts[category] }} saker</div>
       </div>
     </article>

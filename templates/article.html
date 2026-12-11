@@ -17,16 +17,18 @@
 </script>
 {% endblock %}
 {% block content %}
-  <nav class="breadcrumb"><a href="index.html">Forsiden</a><span>/</span><a href="kategori/{{ article.raw.category|lower|replace(' ','-') }}/index.html">{{ article.raw.category }}</a></nav>
+  <nav class="breadcrumb"><a href="index.html">Forsiden</a><span>/</span><a href="kategori/{{ article.raw.category|slug }}/index.html">{{ article.raw.category }}</a></nav>
   <article class="story">
-    <span class="badge">{{ article.raw.category }}</span>
+    <a class="badge" href="kategori/{{ article.raw.category|slug }}/index.html">{{ article.raw.category }}</a>
     <h1>{{ article.title }}</h1>
     <p class="lead-text">{{ article.ingress|linkify }}</p>
-    <div class="story-meta">{{ article.raw.source }} · {{ article.raw.published|timestamp }}</div>
+    <div class="story-meta"><a rel="nofollow noopener" href="{{ article.raw.original_url }}">{{ article.raw.source }}</a> · {{ article.raw.published|timestamp }}</div>
     <figure class="story-figure">
       <img src="{{ article.image.path }}" alt="Illustrasjon til artikkelen">
       <figcaption>Bilde: {% if article.image.source_url %}<a rel="nofollow noopener" href="{{ article.image.source_url }}">{{ article.image.credit }}</a>{% else %}{{ article.image.credit }}{% endif %}{% if article.image.license and article.image.mode != 'card' %} ({{ article.image.license }}){% endif %}</figcaption>
     </figure>
+
+    {{ ad_slot('in_article_top') }}
 
     <div class="story-body">
       {% for paragraph in article.paragraphs %}<p>{{ paragraph|linkify }}</p>{% endfor %}
@@ -54,7 +56,7 @@
       <article class="card card-compact">
         <a class="card-image" href="artikkel/{{ item.slug }}/index.html"><img src="{{ item.image.path }}" alt="" loading="lazy"></a>
         <div class="card-body">
-          <span class="badge">{{ item.raw.category }}</span>
+          <a class="badge" href="kategori/{{ item.raw.category|slug }}/index.html">{{ item.raw.category }}</a>
           <h3><a href="artikkel/{{ item.slug }}/index.html">{{ item.title }}</a></h3>
         </div>
       </article>
