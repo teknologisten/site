@@ -39,19 +39,19 @@
   function measure() {
     closeMenu();
     bar.classList.remove('mode-categories', 'mode-menu');
-    if (!wrapped() && !overflowing()) {
-      return;
+    if (wrapped() || overflowing()) {
+      bar.classList.add('mode-categories');
+      if (overflowing() || wrapped()) {
+        bar.classList.remove('mode-categories');
+        bar.classList.add('mode-menu');
+      }
     }
-    bar.classList.add('mode-categories');
-    if (!overflowing() && !wrapped()) {
-      return;
-    }
-    bar.classList.remove('mode-categories');
-    bar.classList.add('mode-menu');
+    bar.classList.add('menu-ready');
   }
 
   var frame = null;
   function schedule() {
+    bar.classList.remove('menu-ready');
     if (frame !== null) {
       cancelAnimationFrame(frame);
     }

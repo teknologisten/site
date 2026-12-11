@@ -9,7 +9,7 @@
   --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.05);
 }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; }
 a { color:var(--accent); text-decoration:none; }
 a:hover { text-decoration:underline; }
 img { display:block; max-width:100%; }
@@ -36,6 +36,10 @@ img { display:block; max-width:100%; }
 .topbar-inner.mode-categories .category-entry { display:block; }
 .topbar-inner.mode-menu .main-nav,.topbar-inner.mode-menu .rss-link { display:none; }
 .topbar-inner.mode-menu .menu-toggle { display:flex; margin-left:auto; }
+/* Hide the nav until menu.js has measured it, so a wrapped row is never painted. */
+.topbar-inner:not(.menu-ready) .main-nav,
+.topbar-inner:not(.menu-ready) .rss-link,
+.topbar-inner:not(.menu-ready) .menu-toggle { visibility:hidden; }
 
 /* Layout */
 .ad-strip { padding-top:18px; }
@@ -109,7 +113,7 @@ main { min-width:0; }
 
 /* Empty + footer */
 .empty-state { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:48px; text-align:center; color:var(--muted); }
-.site-footer { background:var(--dark); color:#94a3b8; padding:26px 0; font-size:.82rem; }
+.site-footer { background:var(--dark); color:#94a3b8; padding:26px 0; font-size:.82rem; margin-top:auto; }
 .footer-inner { display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; }
 .site-footer a { color:#7dd3fc; }
 
@@ -117,6 +121,7 @@ main { min-width:0; }
   .layout { grid-template-columns:1fr; }
   .sidebar { flex-direction:row; flex-wrap:wrap; }
   .sidebar .panel { flex:1 1 240px; }
+  .sidebar .ad-slot { display:none; } /* footer ad covers this on narrow screens */
   .main-nav { gap:14px; }
 }
 @media (max-width:700px) {

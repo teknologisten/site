@@ -125,7 +125,8 @@ class Translator:
                     raise ValueError("mangler tittel eller ingress")
                 payload["body"] = [p for p in payload.get("body", []) if p.strip()]
                 payload["tags"] = [t for t in payload.get("tags", []) if t.strip()][:5]
-                payload["image"] = payload.get("image") or {}
+                image = payload.get("image")
+                payload["image"] = image if isinstance(image, dict) else {}
                 payload["image_query"] = " ".join(str(payload.get("image_query", "")).split())[:120]
                 try:
                     payload["importance"] = max(1, min(10, int(payload.get("importance", 5))))

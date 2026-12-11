@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="static/style.css">
   {% if goatcounter %}<script data-goatcounter="https://{{ goatcounter }}/count" async src="https://gc.zgo.at/count.js"></script>{% endif %}
   <script src="static/menu.js" defer></script>
-  {{ ads_script|safe }}
+  {% if show_ads|default(true) %}{{ ads_script|safe }}{% endif %}
   {% block head %}{% endblock %}
 </head>
 <body {% block body_attrs %}{% endblock %}>
@@ -46,12 +46,12 @@
     </div>
   </header>
 
-  <div class="wrap ad-strip">{{ ad_slot('header') }}</div>
+  {% if show_ads|default(true) %}<div class="wrap ad-strip">{{ ad_slot('header') }}</div>{% endif %}
 
   <div class="wrap layout">
     <main>{% block content %}{% endblock %}</main>
     <aside class="sidebar">
-      {{ ad_slot('sidebar') }}
+      {% if show_ads|default(true) %}{{ ad_slot('sidebar') }}{% endif %}
       <section class="panel">
         <h2>Mest lest</h2>
         <p class="panel-hint">Siste 7 dager</p>
@@ -66,11 +66,11 @@
     </aside>
   </div>
 
-  <div class="wrap">{{ ad_slot('footer') }}</div>
+  {% if show_ads|default(true) %}<div class="wrap">{{ ad_slot('footer') }}</div>{% endif %}
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <span>&copy; {{ year }} {{ site.owner }}.</span>
-      <span><a href="rss.xml">RSS</a> · <a href="sitemap.xml">Sitemap</a> · <a href="om-oss.html">Om oss</a></span>
+      <span><a href="rss.xml">RSS</a> · <a href="sitemap.xml">Sitemap</a> · <a href="om-oss.html">Om oss</a> · <a href="personvern.html">Personvern</a></span>
     </div>
   </footer>
 </body>

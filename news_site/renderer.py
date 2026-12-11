@@ -225,6 +225,7 @@ def render(cfg: dict, articles: list, output: Path) -> None:
             prefix="../../",
         )
     write(output / "om-oss.html", "about.html", prefix="")
+    write(output / "personvern.html", "privacy.html", prefix="", show_ads=False)
     _write_feeds(cfg, articles, output, base_url, ads.get("client_id", ""))
     _write_hosting_files(cfg, output, base_url)
 
@@ -302,7 +303,7 @@ def _write_feeds(cfg: dict, articles: list, output: Path, base_url: str, client:
         encoding="utf-8",
     )
 
-    urls = [base_url, f"{base_url}/om-oss.html"]
+    urls = [base_url, f"{base_url}/om-oss.html", f"{base_url}/personvern.html"]
     urls += [f"{base_url}/artikkel/{a.slug}/" for a in articles]
     urls += [f"{base_url}/kategori/{slugify(c)}/" for c in {a.raw.category for a in articles}]
     _write_sitemap(urls, output, base_url)

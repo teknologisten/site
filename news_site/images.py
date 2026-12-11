@@ -276,8 +276,8 @@ REUSABLE_LICENSE = re.compile(
 )
 
 
-def _verified(raw, decision: dict) -> bool:
-    if not decision.get("use_image"):
+def _verified(raw, decision) -> bool:
+    if not isinstance(decision, dict) or not decision.get("use_image"):
         return False
     if not raw.image_url or not raw.author or not raw.license:
         return False
